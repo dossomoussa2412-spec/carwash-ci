@@ -1,0 +1,316 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CAISSIER
+}
+
+enum TicketStatus {
+  WAITING
+  IN_PROGRESS
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  ESPECES
+  WAVE
+  ORANGE_MONEY
+  MTN_MOMO
+  MOOV_MONEY
+  ABONNEMENT_FLOTTE
+}
+
+enum CustomerType {
+  PARTICULIER
+  FLOTTE
+}
+
+enum CommissionType {
+  PERCENTAGE
+  FIXED
+}
+
+enum WasherStatus {
+  DISPONIBLE
+  OCCUPE
+  ABSENT
+}
+
+enum ExpenseCategory {
+  EAU
+  ELECTRICITE
+  PRODUITS
+  DIVERS
+}
+
+enum StockMovementType {
+  ENTREE
+  SORTIE
+  AJUSTEMENT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         UserRole @default(CAISSIER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdTickets    WashTicket[]       @relation("TicketCreatedBy")
+  recordedAdvances  WasherAdvance[]    @relation("AdvanceRecordedBy")
+  recordedExpenses  Expense[]          @relation("ExpenseRecordedBy")
+  stockMovements    StockMovement[]    @relation("StockMovementUser")
+  dailyClosures     DailyClosure[]     @relation("ClosureClosedBy")
+  washerSettlements WasherSettlement[] @relation("SettlementBy")
+  auditLogs         AuditLog[]
+}
+
+model VehicleCategory {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+
+  prices   ServicePrice[]
+  vehicles Vehicle[]
+  tickets  WashTicket[]
+}
+
+model WashService {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+
+  prices  ServicePrice[]
+  tickets WashTicket[]
+}
+
+model ServicePrice {
+  id          String  @id @default(cuid())
+  categoryId  String
+  serviceId   String
+  priceFcfa   Int
+  durationMin Int     @default(25)
+  active      Boolean @default(true)
+
+  category VehicleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  service  WashService     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, serviceId])
+}
+
+model Customer {
+  id               String       @id @default(cuid())
+  name             String
+  phone            String?
+  type             CustomerType @default(PARTICULIER)
+  companyName      String?
+  fleetBalanceFcfa Int          @default(0)
+  notes            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  vehicles Vehicle[]
+  tickets  WashTicket[]
+}
+
+model Vehicle {
+  id                 String   @id @default(cuid())
+  plateNumber        String   @unique
+  brandModel         String?
+  color              String?
+  categoryId         String
+  customerId         String?
+  totalWashes        Int      @default(0)
+  loyaltyCycleCount  Int      @default(0)
+  freeWashesRedeemed Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  category VehicleCategory @relation(fields: [categoryId], references: [id])
+  customer Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  tickets  WashTicket[]
+}
+
+model Washer {
+  id             String         @id @default(cuid())
+  name           String
+  phone          String?
+  commissionType CommissionType @default(PERCENTAGE)
+  commissionRate Int            @default(30)
+  fixedBonusFcfa Int            @default(0)
+  status         WasherStatus   @default(DISPONIBLE)
+  active         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  tickets     WashTicket[]
+  advances    WasherAdvance[]
+  settlements WasherSettlement[]
+}
+
+model WashTicket {
+  id             String         @id @default(cuid())
+  ticketNumber   String         @unique
+  businessDate   String
+  plateNumber    String
+  vehicleId      String?
+  customerId     String?
+  categoryId     String
+  serviceId      String
+  washerId       String?
+  createdById    String
+  status         TicketStatus   @default(WAITING)
+  basePriceFcfa  Int
+  discountFcfa   Int            @default(0)
+  finalPriceFcfa Int
+  isLoyaltyFree  Boolean        @default(false)
+  commissionFcfa Int            @default(0)
+  paymentMethod  PaymentMethod?
+  isPaid         Boolean        @default(false)
+  paidAt         DateTime?
+  startedAt      DateTime?
+  readyAt        DateTime?
+  deliveredAt    DateTime?
+  notes          String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  vehicle   Vehicle?        @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  customer  Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  category  VehicleCategory @relation(fields: [categoryId], references: [id])
+  service   WashService     @relation(fields: [serviceId], references: [id])
+  washer    Washer?         @relation(fields: [washerId], references: [id], onDelete: SetNull)
+  createdBy User            @relation("TicketCreatedBy", fields: [createdById], references: [id])
+
+  @@index([businessDate])
+  @@index([status])
+  @@index([plateNumber])
+}
+
+model WasherAdvance {
+  id           String   @id @default(cuid())
+  washerId     String
+  businessDate String
+  amountFcfa   Int
+  reason       String   @default("Popote / Avance du jour")
+  recordedById String
+  createdAt    DateTime @default(now())
+
+  washer     Washer @relation(fields: [washerId], references: [id], onDelete: Cascade)
+  recordedBy User   @relation("AdvanceRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([businessDate])
+}
+
+model WasherSettlement {
+  id                  String   @id @default(cuid())
+  washerId            String
+  businessDate        String
+  vehiclesCount       Int
+  revenueFcfa         Int
+  grossCommissionFcfa Int
+  advancesFcfa        Int
+  netPayableFcfa      Int
+  settledById         String
+  settledAt           DateTime @default(now())
+
+  washer    Washer @relation(fields: [washerId], references: [id], onDelete: Cascade)
+  settledBy User   @relation("SettlementBy", fields: [settledById], references: [id])
+
+  @@unique([washerId, businessDate])
+}
+
+model StockItem {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  unit         String   @default("L")
+  quantity     Float    @default(0)
+  minAlert     Float    @default(2)
+  unitCostFcfa Int      @default(0)
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  movements StockMovement[]
+}
+
+model StockMovement {
+  id           String            @id @default(cuid())
+  stockItemId  String
+  type         StockMovementType
+  quantity     Float
+  reason       String?
+  recordedById String
+  createdAt    DateTime          @default(now())
+
+  stockItem  StockItem @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  recordedBy User      @relation("StockMovementUser", fields: [recordedById], references: [id])
+}
+
+model Expense {
+  id           String          @id @default(cuid())
+  businessDate String
+  category     ExpenseCategory
+  description  String
+  amountFcfa   Int
+  recordedById String
+  createdAt    DateTime        @default(now())
+
+  recordedBy User @relation("ExpenseRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([businessDate])
+}
+
+model DailyClosure {
+  id                   String   @id @default(cuid())
+  businessDate         String   @unique
+  totalTickets         Int
+  totalRevenueFcfa     Int
+  cashFcfa             Int
+  waveFcfa             Int
+  orangeMoneyFcfa      Int
+  mtnMomoFcfa          Int
+  moovMoneyFcfa        Int
+  fleetFcfa            Int
+  totalCommissionsFcfa Int
+  totalAdvancesFcfa    Int
+  totalExpensesFcfa    Int
+  netResultFcfa        Int
+  notes                String?
+  closedById           String
+  closedAt             DateTime @default(now())
+
+  closedBy User @relation("ClosureClosedBy", fields: [closedById], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
