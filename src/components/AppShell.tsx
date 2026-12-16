@@ -290,7 +290,7 @@ export default function AppShell({ user }: AppShellProps) {
               <Droplets className="w-6 h-6 text-white" />
             </div>
             <div>
-              <div className="font-black text-base sm:text-lg leading-tight">
+              <img src="/logo.png" alt="Ivoire Car Wash Pro" className="h-9 w-9 object-contain rounded-lg bg-white p-0.5 shrink-0" />`n              <div><div className="font-black text-base sm:text-lg leading-tight">
                 {bootstrap?.station.name || "Ivoire Car Wash Pro"}
               </div>
               <div className="text-[11px] text-slate-300 flex items-center gap-1.5">

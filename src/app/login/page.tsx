@@ -58,9 +58,7 @@ export default function LoginPage() {
 
         <div className="p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#009E60] text-white flex items-center justify-center shadow-md">
-              <Car className="w-7 h-7" />
-            </div>
+            <img src="/logo.png" alt="Ivoire Car Wash Pro" className="h-14 w-14 object-contain rounded-2xl bg-white p-1 shadow-md shrink-0" />
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 leading-tight">
                 Ivoire Car Wash Pro
