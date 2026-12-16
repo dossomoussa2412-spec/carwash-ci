@@ -286,8 +286,8 @@ export default function AppShell({ user }: AppShellProps) {
         </div>
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#009E60] flex items-center justify-center shrink-0">
-              <Droplets className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
+              <img src="/logo.png" alt="Ivoire Car Wash Pro" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="font-black text-base sm:text-lg leading-tight">
