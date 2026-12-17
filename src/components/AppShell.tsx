@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -43,6 +43,7 @@ import TicketWizardModal from "./TicketWizardModal";
 import PaymentModal from "./PaymentModal";
 import ReceiptModal from "./ReceiptModal";
 import WashersTab from "./WashersTab";
+import { buildCarWashWhatsAppUrl } from "@/lib/whatsapp";
 import CustomersTab from "./CustomersTab";
 import StockExpensesTab from "./StockExpensesTab";
 import PricingTab from "./PricingTab";
@@ -153,7 +154,7 @@ export default function AppShell({ user }: AppShellProps) {
     });
     const data = await res.json();
     if (!res.ok) {
-      setErrorBanner(data.error || "Impossible de mettre à jour le statut.");
+      setErrorBanner(data.error || "Impossible de mettre Ã  jour le statut.");
       return;
     }
     await refreshAll();
@@ -186,7 +187,7 @@ export default function AppShell({ user }: AppShellProps) {
 
   async function handleDeleteTicket(ticket: WashTicket) {
     if (user.role !== "ADMIN") return;
-    if (!confirm(`Supprimer le ticket non validé ${ticket.ticketNumber} ?`)) {
+    if (!confirm(`Supprimer le ticket non validÃ© ${ticket.ticketNumber} ?`)) {
       return;
     }
     setErrorBanner("");
@@ -195,7 +196,7 @@ export default function AppShell({ user }: AppShellProps) {
     });
     const data = await res.json();
     if (!res.ok) {
-      setErrorBanner(data.error || "Suppression refusée.");
+      setErrorBanner(data.error || "Suppression refusÃ©e.");
       return;
     }
     await refreshAll();
@@ -243,12 +244,12 @@ export default function AppShell({ user }: AppShellProps) {
     { id: "laveurs", label: "Laveurs", icon: <Users className="w-5 h-5" /> },
     {
       id: "clients",
-      label: "Fidélité / Flottes",
+      label: "FidÃ©litÃ© / Flottes",
       icon: <Building2 className="w-5 h-5" />,
     },
     {
       id: "stocks",
-      label: "Stocks / Dépenses",
+      label: "Stocks / DÃ©penses",
       icon: <Package className="w-5 h-5" />,
       badge: bootstrap?.lowStockCount || 0,
     },
@@ -277,7 +278,7 @@ export default function AppShell({ user }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-slate-100 pb-24 md:pb-10">
-      {/* Barre supérieure haute visibilité */}
+      {/* Barre supÃ©rieure haute visibilitÃ© */}
       <header className="bg-slate-950 text-white sticky top-0 z-30 shadow-md">
         <div className="h-1.5 w-full flex">
           <div className="flex-1 bg-[#F77F00]" />
@@ -295,9 +296,9 @@ export default function AppShell({ user }: AppShellProps) {
               </div>
               <div className="text-[11px] text-slate-300 flex items-center gap-1.5">
                 <span>{bootstrap?.station.city || "Abidjan, CI"}</span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="font-bold text-emerald-400">
-                  Encaissé : {formatFcfa(counts.todayCashAndMobile)}
+                  EncaissÃ© : {formatFcfa(counts.todayCashAndMobile)}
                 </span>
               </div>
             </div>
@@ -331,7 +332,7 @@ export default function AppShell({ user }: AppShellProps) {
             <button
               onClick={handleLogout}
               className="p-2.5 rounded-xl bg-slate-800 hover:bg-red-600 text-slate-200 hover:text-white transition"
-              title="Déconnexion"
+              title="DÃ©connexion"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -403,7 +404,7 @@ export default function AppShell({ user }: AppShellProps) {
                   type="text"
                   value={plateSearch}
                   onChange={(e) => setPlateSearch(e.target.value)}
-                  placeholder="Recherche instantanée par plaque (ex: 1234 AB 01), client ou N° ticket..."
+                  placeholder="Recherche instantanÃ©e par plaque (ex: 1234 AB 01), client ou NÂ° ticket..."
                   className="w-full h-full min-h-[54px] pl-12 pr-4 rounded-2xl border-2 border-slate-300 focus:border-slate-900 focus:outline-none bg-white text-base font-bold"
                 />
               </div>
@@ -426,12 +427,12 @@ export default function AppShell({ user }: AppShellProps) {
                   },
                   {
                     id: "READY",
-                    label: "Prêt / Terminé",
+                    label: "PrÃªt / TerminÃ©",
                     count: counts.READY,
                   },
                   {
                     id: "DELIVERED",
-                    label: "Livré & Payé",
+                    label: "LivrÃ© & PayÃ©",
                     count: counts.DELIVERED,
                   },
                 ] as const
@@ -462,15 +463,15 @@ export default function AppShell({ user }: AppShellProps) {
               })}
             </div>
 
-            {/* Liste des véhicules en piste */}
+            {/* Liste des vÃ©hicules en piste */}
             {filteredTickets.length === 0 ? (
               <div className="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-10 text-center space-y-3">
                 <Car className="w-10 h-10 text-slate-400 mx-auto" />
                 <div className="font-black text-slate-700 text-base">
-                  Aucun véhicule dans cette vue
+                  Aucun vÃ©hicule dans cette vue
                 </div>
                 <p className="text-xs text-slate-500">
-                  Appuyez sur « Nouveau Lavage » pour enregistrer un véhicule en moins de 15 secondes.
+                  Appuyez sur Â« Nouveau Lavage Â» pour enregistrer un vÃ©hicule en moins de 15 secondes.
                 </p>
               </div>
             ) : (
@@ -495,7 +496,7 @@ export default function AppShell({ user }: AppShellProps) {
                             </div>
                             <div className="text-[11px] font-bold text-slate-500 mt-1 flex items-center gap-1.5">
                               <span>{t.ticketNumber}</span>
-                              <span>•</span>
+                              <span>â€¢</span>
                               <Clock className="w-3 h-3" />
                               <span>{formatTimeFr(t.createdAt)}</span>
                             </div>
@@ -508,12 +509,12 @@ export default function AppShell({ user }: AppShellProps) {
                           </span>
                         </div>
 
-                        {/* Véhicule & Prestation */}
+                        {/* VÃ©hicule & Prestation */}
                         <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-1">
                           <div className="text-xs font-extrabold text-slate-600">
                             {t.category.name}
                             {t.vehicle?.brandModel
-                              ? ` • ${t.vehicle.brandModel}`
+                              ? ` â€¢ ${t.vehicle.brandModel}`
                               : ""}
                             {t.vehicle?.color ? ` (${t.vehicle.color})` : ""}
                           </div>
@@ -524,7 +525,7 @@ export default function AppShell({ user }: AppShellProps) {
                             <span className="font-semibold text-slate-600">
                               Laveur :{" "}
                               <strong className="text-slate-900">
-                                {t.washer?.name || "Non attribué"}
+                                {t.washer?.name || "Non attribuÃ©"}
                               </strong>
                             </span>
                             {t.customer && (
@@ -535,7 +536,7 @@ export default function AppShell({ user }: AppShellProps) {
                           </div>
                         </div>
 
-                        {/* Badges Fidélité & Montant */}
+                        {/* Badges FidÃ©litÃ© & Montant */}
                         <div className="flex items-center justify-between gap-2">
                           <div>
                             {t.isLoyaltyFree ? (
@@ -548,7 +549,7 @@ export default function AppShell({ user }: AppShellProps) {
                               </span>
                             ) : t.vehicle ? (
                               <span className="text-xs font-bold text-slate-500">
-                                Fidélité : {t.vehicle.loyaltyCycleCount}/10
+                                FidÃ©litÃ© : {t.vehicle.loyaltyCycleCount}/10
                               </span>
                             ) : null}
                           </div>
@@ -575,7 +576,7 @@ export default function AppShell({ user }: AppShellProps) {
                             }
                             className="flex-1 py-3 px-3 rounded-xl bg-[#F77F00] hover:bg-[#d96f00] text-white font-black text-xs flex items-center justify-center gap-1.5 transition"
                           >
-                            <Play className="w-4 h-4" /> Démarrer
+                            <Play className="w-4 h-4" /> DÃ©marrer
                           </button>
                         )}
 
@@ -584,7 +585,7 @@ export default function AppShell({ user }: AppShellProps) {
                             onClick={() => updateTicketStatus(t.id, "READY")}
                             className="flex-1 py-3 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs flex items-center justify-center gap-1.5 transition"
                           >
-                            <CheckCircle2 className="w-4 h-4" /> Prêt / Terminé
+                            <CheckCircle2 className="w-4 h-4" /> PrÃªt / TerminÃ©
                           </button>
                         )}
 
@@ -604,7 +605,7 @@ export default function AppShell({ user }: AppShellProps) {
                           title="Ticket imprimable & WhatsApp"
                         >
                           <Printer className="w-4 h-4" />
-                          <span>Reçu / WA</span>
+                          <span>ReÃ§u / WA</span>
                         </button>
 
                         {user.role === "ADMIN" &&
@@ -613,7 +614,7 @@ export default function AppShell({ user }: AppShellProps) {
                             <button
                               onClick={() => handleDeleteTicket(t)}
                               className="p-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition"
-                              title="Supprimer ticket non validé (Admin)"
+                              title="Supprimer ticket non validÃ© (Admin)"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -627,7 +628,7 @@ export default function AppShell({ user }: AppShellProps) {
           </div>
         )}
 
-        {/* ONGLET CLÔTURE LAVEURS */}
+        {/* ONGLET CLÃ”TURE LAVEURS */}
         {activeTab === "laveurs" && businessDate && (
           <WashersTab
             businessDate={businessDate}
@@ -636,7 +637,7 @@ export default function AppShell({ user }: AppShellProps) {
           />
         )}
 
-        {/* ONGLET FIDÉLITÉ & FLOTTES */}
+        {/* ONGLET FIDÃ‰LITÃ‰ & FLOTTES */}
         {activeTab === "clients" && bootstrap && (
           <CustomersTab
             categories={bootstrap.categories}
@@ -644,7 +645,7 @@ export default function AppShell({ user }: AppShellProps) {
           />
         )}
 
-        {/* ONGLET STOCKS & DÉPENSES */}
+        {/* ONGLET STOCKS & DÃ‰PENSES */}
         {activeTab === "stocks" && businessDate && (
           <StockExpensesTab
             businessDate={businessDate}
@@ -734,3 +735,4 @@ export default function AppShell({ user }: AppShellProps) {
     </div>
   );
 }
+
